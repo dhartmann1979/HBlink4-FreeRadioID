@@ -411,7 +411,9 @@ Der **Konfigurations-Konverter** übernimmt die Einstellungen eines anderen DMR-
 
 <p align="center"><img src="../images/admin-import-result.png" alt="Ergebnis" width="80%"></p>
 
-Das Ergebnis ist nach Bereichen sortiert (DMR server, Access, OpenBridge, Links, Blacklist). Jede Zeile zeigt:
+Das Ergebnis ist nach Bereichen sortiert (DMR server, Access, Patterns, OpenBridge, Links, Blacklist). Seit 1.32.0 werden
+Bridges/Peers mit festen IDs (`REG_ACL: PERMIT:…`) zu **Patterns** mit eigenem Passwort und FreeRadioID aus, damit sie nicht als
+Gast enden. Beim Einrichten mit `setup.sh` passiert dieselbe Übernahme automatisch ([Installation](installation.md#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)). Jede Zeile zeigt:
 - **alt → neu** und woher der Wert stammt, z. B. `[MASTER-1] → PORT: 54000`
 - **⚠️ Hinweise** in Gelb, z. B. wenn sich der Hotspot-Port ändert
 - **already set**, wenn der Wert schon stimmt (abgewählt)

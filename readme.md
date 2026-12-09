@@ -54,6 +54,7 @@ Ein DMR-Server für Repeater, Hotspots und Apps wie Z3DMR (HomeBrew-Protokoll, z
 | 🔒 **HTTPS** | Let's-Encrypt-Zertifikat, automatisch geholt und erneuert – auch für die APRS-Domains |
 | 🧩 **Update, Dienste & Berechtigungen** *(neu in 1.12.0)* | **Update now** mit Prüfung und automatischem Zurück, Dienste schlank aktivieren/deaktivieren/starten/stoppen/neu starten, Berechtigungsprüfer mit Korrektur und sudo-Einrichtung – derselbe Helfer `scripts/n8-admin.sh` wie in N8 Crosslink und ADN-FRN-Server ([mehr](docs/de/betrieb.md#dienste-und-berechtigungen)) |
 | 🧭 **Geführte Installation** | `scripts/setup.sh` fragt alles ab, richtet die Dienste ein und prüft am Ende das Ergebnis. |
+| 🚚 **Umzug von HBlink3, FreeDMR, ADN** | `setup.sh` findet eine alte Installation auf dem Server, übernimmt nach Vorschau ihre Konfiguration (auch Bridges ohne FreeRadioID-Gast-Falle), nimmt ihre Dienste aus dem Autostart und räumt später mit `--cleanup` auf. |
 
 <p align="center">
   <img src="docs/images/dashboard-desktop.png" alt="Dashboard am Desktop" width="72%">

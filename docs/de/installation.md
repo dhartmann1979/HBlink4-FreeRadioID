@@ -18,7 +18,7 @@
 | **HTTPS (optional)** | ein DNS-Name, der auf den Server zeigt, z. B. `dmr.die-n8schicht.de` |
 | **Rechte** | root bzw. `sudo` für die Installation; HBlink4 und das Dashboard laufen danach als normaler Benutzer |
 
-> ⚠️ **Nur ein DMR-Server pro Port.** Läuft auf dem Server schon ein anderer DMR-Server, zum Beispiel ADN/FreeDMR mit seinem Proxy auf 62031, braucht HBlink4 einen anderen Port.
+> ⚠️ **Nur ein DMR-Server pro Port.** Läuft auf dem Server schon ein anderer DMR-Server, zum Beispiel ADN/FreeDMR mit seinem Proxy auf 62031, braucht HBlink4 einen anderen Port – oder du lässt das Setup die alte Installation **übernehmen** (seit 1.32.0, siehe [unten](#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)): dann ruht die alte und HBlink4 bekommt ihren Port.
 
 ## Geführte Installation
 
@@ -28,7 +28,8 @@ sudo /opt/HBlink4/scripts/setup.sh
 ```
 
 Am Anfang wählst du **Neu einrichten** oder **Backup wiederherstellen**. Mit Enter bleibt
-**Neu einrichten** ausgewählt; anschließend folgen die bisherigen zehn Schritte.
+**Neu einrichten** ausgewählt; anschließend folgen elf Schritte. Findet das Setup in Schritt 4 eine alte
+HBlink3-, FreeDMR- oder ADN-Installation, bietet es an, deren Konfiguration zu übernehmen.
 Jede Frage zeigt eine Vorgabe in `[Klammern]`; mit **Enter** übernimmst du sie.
 
 ### Vorhandenes Backup beim Initial Setup einspielen
@@ -74,24 +75,94 @@ darauf hin. Die vollständigen Voraussetzungen stehen unter [Backup und Klonen](
 
 ### Neu einrichten
 
-<p align="center"><img src="../images/setup-1.png" alt="setup.sh – Schritte 1 bis 5" width="80%"></p>
+<p align="center"><img src="../images/setup-1.png" alt="setup.sh – die ersten Schritte" width="80%"></p>
 
 | Schritt | Was passiert | Worauf achten |
 |---|---|---|
 | 1 Systempakete | installiert `python3`, `python3-venv`, `pip`, `git`, `iproute2` | – |
 | 2 Dienst-Benutzer | Benutzer, unter dem die Dienste laufen; legt ihn bei Bedarf an (Vorgabe `hblink` bzw. der Besitzer des Verzeichnisses) | Auf einem Server mit ADN/FreeDMR kannst du dessen Benutzer nehmen, z. B. `adn`. |
 | 3 Python-Umgebung | legt `venv/` an und installiert die Module | dauert etwa eine Minute |
-| 4 DMR-Server | Name des Servers, DMR-Port, Talkgroups für Zeitschlitz 1 und 2 | `all` = alle Talkgroups, `none` = keine |
-| 5 Zugang | FreeRadioID Secure Login an/aus, Standard-Passwort, Gast-Talkgroups | Mit FreeRadioID ist das Standard-Passwort der **Gastzugang**. |
-| 6 Dashboard | Titel, Beschreibung, Web-Port, öffentlich ja/nein, **Superadmin** mit Passwort | Das Passwort wird nur als Hash gespeichert. |
-| 7 HTTPS | Domain und E-Mail für Let's Encrypt; installiert certbot | nur, wenn die Domain schon auf den Server zeigt |
-| 8 APRS | APRS ein/aus (Vorgabe: **aus**), Server-ID, bis zu drei Karten-Domains, APRS-Ports öffnen, Uplink & Downlink: keiner, APRS-IS, CB-APRS oder manuell | siehe [APRS](aprs.md); alles lässt sich später im Adminbereich ändern |
-| 9 Zusammenfassung | zeigt alles an und fragt nach der Bestätigung | Erst danach wird etwas geändert. Alte Configs werden als `*.bak` gesichert. |
-| 10 Abschluss | Firewall (ufw, mit APRS-Ports TCP 14580/10152), Rechte, systemd-Dienste, Start, `check.sh` | – |
+| 4 Vorhandene Installationen | sucht HBlink3, FreeDMR und ADN (Konfiguration, `rules.py`, systemd-Dienste, Docker) und bietet die Übernahme an | siehe [Übernehmen](#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320); nichts gefunden = Neu einrichten |
+| 5 DMR-Server | Name des Servers, DMR-Port, Talkgroups für Zeitschlitz 1 und 2 | `all` = alle Talkgroups, `none` = keine. Nach einer Übernahme stehen die alten Werte als Vorgabe da. |
+| 6 Zugang | FreeRadioID Secure Login an/aus, Standard-Passwort, Gast-Talkgroups | Mit FreeRadioID ist das Standard-Passwort der **Gastzugang**. |
+| 7 Dashboard | Titel, Beschreibung, Web-Port, öffentlich ja/nein, **Superadmin** mit Passwort | Das Passwort wird nur als Hash gespeichert. |
+| 8 HTTPS | Domain und E-Mail für Let's Encrypt; installiert certbot | nur, wenn die Domain schon auf den Server zeigt |
+| 9 APRS | APRS ein/aus (Vorgabe: **aus**), Server-ID, bis zu drei Karten-Domains, APRS-Ports öffnen, Uplink & Downlink: keiner, APRS-IS, CB-APRS oder manuell | siehe [APRS](aprs.md); alles lässt sich später im Adminbereich ändern |
+| 10 Zusammenfassung | zeigt alles an und fragt nach der Bestätigung | Erst danach wird etwas geändert. Alte Configs werden als `*.bak` gesichert. Nach der Bestätigung übernimmt das Setup die übrigen Einstellungen der alten Installation und nimmt deren Dienste aus dem Autostart. |
+| 11 Abschluss | Firewall (ufw, mit APRS-Ports TCP 14580/10152), Rechte, systemd-Dienste, Start, `check.sh` | – |
 
-<p align="center"><img src="../images/setup-2.png" alt="setup.sh – Schritte 6 bis 9" width="80%"></p>
+<p align="center"><img src="../images/setup-2.png" alt="setup.sh – Dashboard, HTTPS und Zusammenfassung" width="80%"></p>
 
 Danach öffnest du das Dashboard (`http://dein-server:8080` bzw. `https://deine-domain`) und meldest dich oben rechts mit **🔐 Anmelden** als Superadmin an. Alles Weitere stellst du im [Adminbereich](adminbereich.md) ein.
+
+### Vorhandene HBlink3-, FreeDMR- oder ADN-Installation übernehmen (seit 1.32.0)
+
+Läuft auf dem Server schon ein **HBlink3**, **FreeDMR/FDMR+** oder **ADN DMR Peer Server**, sucht das Setup ihn in
+**Schritt 4** selbst und übernimmt seine Konfiguration – nach einer Vorschau und erst nach deiner Bestätigung.
+
+**Wo gesucht wird:** `/opt`, `/srv`, `/usr/local`, `/etc`, `/home`, `/root` und `/var/lib` (bis zu fünf Ebenen tief) nach
+`hblink.cfg`, `freedmr.cfg` bzw. ADN-YAML-Dateien mit `MASTER`-, `OPENBRIDGE`- oder `PEER`-Abschnitten, dazu die `rules.py`
+daneben, die passenden **systemd-Dienste** (z. B. `/etc/systemd/system/hblink3.service`) und **Docker-Container**.
+Beispiel-Dateien (`*-SAMPLE.cfg`), Test-Ordner und andere HBlink4-Kopien werden übersprungen. Gelesen wird nur; Dateien
+werden nie ausgeführt, auch `rules.py` nicht.
+
+<p align="center"><img src="../images/setup-migration-1.png" alt="setup.sh – Schritt 4: alte HBlink3-Installation gefunden, Vorschau" width="80%"></p>
+
+1. Das Setup listet, was es gefunden hat: Programm, Ordner, Konfiguration, Dienste (läuft / Autostart an) und die Zahl der
+   OpenBridges, Links und Konferenz-Brücken. Bei mehreren Funden wählst du die Nummer, `0` = keine.
+2. Die **Vorschau** zeigt alles, was übernommen wird, nach Bereichen: ✓ = wird übernommen, ○ = nur zur Info (z. B. Links,
+   die im alten Server aus waren – im Adminbereich einschaltbar). Passwörter erscheinen nur als `••••••••`.
+   **⏭️ Nicht übernommen** nennt die Abschnitte, die HBlink4 nicht braucht, jeweils mit Grund.
+3. Mit **J** werden DMR-Port, Standard-Passwort und Talkgroups zur **Vorgabe der nächsten Fragen** – du kannst sie dort noch ändern.
+4. **Alte Dienste stoppen und aus dem Autostart nehmen?** – Vorgabe **J**, denn HBlink4 braucht den DMR-Port. Dabei wird
+   **nichts gelöscht**: systemd-Dienste werden nur gestoppt und deaktiviert (`systemctl stop` + `disable`), Docker-Container
+   gestoppt und auf `--restart=no` gesetzt. Ordner, Konfiguration und Unit-Dateien bleiben, wo sie sind.
+
+<p align="center"><img src="../images/setup-migration-2.png" alt="setup.sh – Hinweis zu FreeRadioID-Gästen und Übernahme nach der Zusammenfassung" width="80%"></p>
+
+5. Nach der **Zusammenfassung** (Zeile *Übernahme*) schreibt das Setup die übrigen Einstellungen – OpenBridge-Trunks, Links,
+   Muster, Sperrliste, Hang-Time, Pings – direkt in die Einstellungs-Datenbank. HBlink4 prüft sie dabei wie beim Speichern
+   im Adminbereich. Eine **Kopie** der alten `hblink.cfg`, `rules.py` und Unit-Dateien liegt danach unter
+   `dashboard/data/migration/<Datum>-<programm>/` (nur für root bzw. den Dienst-Benutzer lesbar).
+
+> ⚠️ **FreeRadioID-Gäste.** Mit FreeRadioID-Login ist das alte Server-Passwort der **Gastzugang**: Wer sich nur damit anmeldet,
+> darf nur auf die Gast-Talkgroups senden. Das betrifft besonders **Bridges und andere Server**, die bisher als Peer am Master
+> hingen – HBlink4 verwirft dann alles, was sie senden (im Log irreführend als *Inbound routing denied*). Das Setup bildet
+> das deshalb so ab:
+>
+> | Im alten Server | In HBlink4 |
+> |---|---|
+> | weiterer `MASTER` (z. B. `[BRIDGE-DL]`) mit festen IDs in `REG_ACL: PERMIT:…` | **Muster** „Migrated: BRIDGE-DL“: diese IDs, ihr **eigenes Passwort**, **FreeRadioID aus**, ihre Talkgroups – volle Rechte wie bisher, auf dem einen DMR-Port von HBlink4 |
+> | Haupt-`MASTER` mit festen IDs in `REG_ACL` | Muster „Migrated: MASTER-1“: diese Stationen behalten mit dem alten Passwort volle Rechte |
+> | weiterer `MASTER` ohne feste IDs | nicht unterscheidbar → wird mit Hinweis übersprungen. Im Adminbereich ein Muster mit ID, Passwort und FreeRadioID aus anlegen. |
+>
+> Alle anderen Hotspots melden sich am besten mit ihrem persönlichen FreeRadioID-Passwort an. Wer das nicht will, schaltet
+> den FreeRadioID-Login in Schritt 6 aus.
+
+Ohne Rückfragen: in `HB4_ANSWERS` `"migrate": true` (erste gefundene Installation) oder die Nummer, z. B. `"migrate": 2`;
+`"migrate_autostart_off": false` lässt die alten Dienste laufen. Vorgabe ist `"migrate": false`.
+
+Eine spätere Übernahme ohne Setup geht jederzeit im [Adminbereich → 📥 Import](adminbereich.md#-import).
+
+### Altlasten bereinigen (seit 1.32.0)
+
+Läuft HBlink4 eine Weile sauber, entfernst du die alte Installation endgültig:
+
+```bash
+sudo /opt/HBlink4/scripts/setup.sh --migration-status   # was übernommen wurde und was noch da ist
+sudo /opt/HBlink4/scripts/setup.sh --cleanup            # Altlasten entfernen
+```
+
+<p align="center"><img src="../images/setup-migration-cleanup.png" alt="setup.sh --cleanup – Altlasten bereinigen" width="80%"></p>
+
+- Nur Installationen, die das Setup **übernommen** hat, kommen in Frage – nichts anderes wird angefasst.
+- **Voraussetzung:** `hblink4.service` läuft. Sonst bricht die Bereinigung ab (mit `--force` bewusst trotzdem).
+- Vorher zeigt das Skript genau, was verschwindet: den alten Programmordner (z. B. `/opt/HBlink3`), die systemd-Unit-Dateien
+  und Docker-Container (das Image bleibt). Erst die Eingabe **ENTFERNEN** führt es aus; Enter bricht ab.
+- Davor sichert es die alte Konfiguration und die Unit-Dateien als `dashboard/data/migration/altlasten-<Datum>.tar.gz`.
+- Systemordner (`/`, `/etc`, `/opt`, `/home`, ein Home-Verzeichnis wie `/home/pi` …) und das HBlink4-Verzeichnis selbst werden
+  nie gelöscht. Lag die alte Konfiguration direkt in so einem Ordner, werden nur ihre Dateien entfernt.
+- `--yes` überspringt die Rückfrage (für Skripte).
 
 ### Das Skript erneut ausführen
 
@@ -123,7 +194,8 @@ sudo HB4_ANSWERS=/root/hb4.json ./scripts/setup.sh
 rm /root/hb4.json
 ```
 
-Weitere Schlüssel: `svc_user` (Dienst-Benutzer, Vorgabe `hblink`), `ts1`, `ts2`, `domain`, `email`, `aprs_cb_login`. Das Passwort wird
+Weitere Schlüssel: `svc_user` (Dienst-Benutzer, Vorgabe `hblink`), `ts1`, `ts2`, `domain`, `email`, `aprs_cb_login`,
+`migrate` und `migrate_autostart_off` ([Übernahme](#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)). Das Passwort wird
 sofort als scrypt-Hash gespeichert. Ablauf und Prüfung am Ende sind dieselben wie mit Fragen.
 
 ## Was das Skript anlegt

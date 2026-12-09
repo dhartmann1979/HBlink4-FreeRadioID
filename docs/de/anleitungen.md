@@ -38,6 +38,14 @@ Tipp: Den Tab kannst du direkt verlinken: `https://dmr.die-n8schicht.de/#config`
 
 ## 2. Von HBlink3, FreeDMR oder ADN umziehen
 
+**Am einfachsten beim Einrichten (seit 1.32.0):** HBlink4 auf denselben Server klonen und `sudo ./scripts/setup.sh` starten.
+Schritt 4 findet die alte Installation, zeigt eine Vorschau und übernimmt Port, Passwort, Talkgroups, OpenBridges, Links,
+Sperrliste und Bridges/Peers (als Muster mit FreeRadioID aus). Die alten Dienste kommen aus dem Autostart, gelöscht wird nichts.
+Läuft alles, entfernt `sudo ./scripts/setup.sh --cleanup` die Altlasten. Alles dazu: [Installation → Übernehmen](installation.md#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320).
+
+<p align="center"><img src="../images/setup-migration-1.png" alt="setup.sh findet HBlink3" width="70%"></p>
+
+**Auf einem anderen Server oder später:**
 Der **📥 Import** im Adminbereich liest die Konfiguration deines alten Servers und schlägt die passenden Einstellungen vor. Erst mit **Apply** ändert sich etwas.
 
 | Alter Server | Datei |
@@ -77,7 +85,9 @@ Der **📥 Import** im Adminbereich liest die Konfiguration deines alten Servers
 | `OPENBRIDGE` | OpenBridge-Trunk; bei FreeDMR mit Keep-alives, Protokollversion und dem `SERVER_ID` als Netzwerk-ID |
 | `PEER`, `XLXPEER` | Links zu anderen Servern |
 | `REG_ACL` / `SUB_ACL` mit `DENY` | Blacklist |
-| zweiter `MASTER` | nicht übertragbar: HBlink4 hat einen DMR-Port für alle; eigene Regeln pro Station gibt es mit Patterns |
+| zweiter `MASTER` mit festen IDs in `REG_ACL: PERMIT:…` (Bridge, anderer Server) | **Muster** mit diesen IDs, ihrem eigenen Passwort und **FreeRadioID aus** – sonst wäre die Gegenstelle ein FreeRadioID-Gast und HBlink4 würde ihre Pakete verwerfen (seit 1.32.0) |
+| Haupt-`MASTER` mit festen IDs in `REG_ACL` | Muster: diese Stationen behalten mit dem alten Passwort volle Rechte (seit 1.32.0) |
+| zweiter `MASTER` ohne feste IDs | nicht übertragbar: HBlink4 hat einen DMR-Port für alle; ein Muster mit ID, Passwort und FreeRadioID aus selbst anlegen |
 
 Die Datei wird nur gelesen, nie ausgeführt, auch `rules.py` nicht.
 

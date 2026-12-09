@@ -4,6 +4,52 @@ Alle Versionen von **HBlink4-FreeRadioID** (DMR Die N8schicht), die neueste oben
 Die Nummern folgen [Semantic Versioning](https://semver.org/lang/de/): `MAJOR.MINOR.PATCH`.
 Wie Versionen entstehen, steht in [docs/de/versionen.md](docs/de/versionen.md).
 
+## [1.32.0] – 2026-12-09
+
+### 🚚 Umzug von HBlink3, FreeDMR und ADN direkt im Initial-Installer
+
+**Was neu ist**
+- `sudo ./scripts/setup.sh` hat einen neuen **Schritt 4 „Vorhandene HBlink3-/FreeDMR-/ADN-Installationen“**. Das Setup sucht
+  selbst in `/opt`, `/srv`, `/usr/local`, `/etc`, `/home`, `/root` und `/var/lib` nach `hblink.cfg`, `freedmr.cfg` und
+  ADN-YAML-Dateien, nimmt die `rules.py` daneben mit und erkennt die zugehörigen **systemd-Dienste** und **Docker-Container**
+  (läuft / Autostart an). Beispieldateien, Test-Ordner und andere HBlink4-Kopien werden übersprungen.
+- Es zeigt eine **deutsche Vorschau** von allem, was übernommen wird – DMR-Port, Standard-Passwort (nur als `••••••••`),
+  Talkgroups pro Zeitschlitz (auch aus den Konferenz-Brücken der `rules.py`), Hang-Time, Pings, OpenBridge-Trunks, Links,
+  Sperrliste und Muster – sowie was HBlink4 nicht braucht und warum. Erst nach **J** wird etwas übernommen.
+- Port, Passwort und Talkgroups werden zur **Vorgabe der folgenden Fragen** und lassen sich dort noch ändern; alles andere
+  schreibt das Setup nach der Zusammenfassung direkt in die Einstellungs-Datenbank – mit derselben Prüfung wie im Adminbereich.
+- **Alte Installation sauber aus dem Autostart, nichts gelöscht:** Die alten Dienste werden gestoppt und deaktiviert
+  (`systemctl stop` + `disable`), Docker-Container gestoppt und auf `--restart=no` gesetzt – vor dem Start von HBlink4, damit der
+  DMR-Port frei ist. Ordner, Konfiguration und Unit-Dateien bleiben unverändert. Eine Kopie der alten `hblink.cfg`, `rules.py`
+  und Unit-Dateien liegt zusätzlich unter `dashboard/data/migration/`.
+- **Altlasten bereinigen** als eigene Funktion: Läuft HBlink4, entfernt `sudo ./scripts/setup.sh --cleanup` die übernommene
+  alte Installation endgültig – Programmordner, Unit-Dateien, Docker-Container (das Image bleibt). Vorher zeigt es genau, was
+  verschwindet, sichert die alte Konfiguration als `altlasten-<Datum>.tar.gz` und verlangt die Eingabe **ENTFERNEN**.
+  Systemordner, Home-Verzeichnisse und das HBlink4-Verzeichnis werden nie gelöscht. `--migration-status` zeigt, was übernommen
+  wurde und was noch da ist.
+- **FreeRadioID-Gast-Falle richtig abgebildet:** Ein weiterer `MASTER` des alten Servers mit festen IDs in
+  `REG_ACL: PERMIT:…` (typisch eine Bridge oder ein anderer Server) wird zum **Muster** „Migrated: …“ mit diesen IDs, ihrem
+  eigenen Passwort und **FreeRadioID aus**. Ohne das würde sich die Gegenstelle nur mit dem Server-Passwort anmelden, wäre
+  FreeRadioID-**Gast**, und HBlink4 verwürfe ihre Pakete außerhalb der Gast-Talkgroups („Inbound routing denied“). Hat der
+  Haupt-Master feste IDs, behalten diese Stationen ebenso volle Rechte. Das gilt auch für den **📥 Import** im Adminbereich.
+  Im Zugangs-Schritt weist das Setup nach einer Übernahme zusätzlich darauf hin.
+- Ohne Rückfragen (`HB4_ANSWERS`): neue Schlüssel `migrate` (`false` = Vorgabe, `true` = erste gefundene, oder die Nummer) und
+  `migrate_autostart_off` (Vorgabe `true`).
+- Die Einrichtung hat jetzt **elf** statt zehn Schritte.
+
+**Technik**
+- Neu: `scripts/setup_migrate.py` (`scan`, `list`, `show`, `defaults`, `finish [--autostart-off]`, `status`, `cleanup [--yes] [--force]`)
+  nutzt den vorhandenen Konverter `dashboard/converter.py`; Einstellungen gehen über `SettingsStore.update()` inklusive
+  OpenBridge-, Link- und Muster-Prüfung. Aufzeichnung in `dashboard/data/migration/migration.json` (600).
+- `dashboard/converter.py`: `_master_pattern()` macht aus `MASTER`-Abschnitten mit `REG_ACL: PERMIT` (bis 500 IDs) Muster mit
+  `freeradioid: false`; ohne Talkgroup-Listen `trust: true`.
+- `scripts/setup.sh`: Schritt 4, Zeile *Übernahme* in der Zusammenfassung, `--cleanup` und `--migration-status`.
+- Tests: 43 neue in `tests/test_setup_migrate.py` (Suche, Vorschau, Gast-Falle mit `RepeaterMatcher`/`FreeRadioIDAuth`,
+  Übernahme, Autostart ohne Löschen, Bereinigung mit Schutz der Systemordner, Ende-zu-Ende-Lauf von `setup.sh`).
+- Doku: [docs/de/installation.md](docs/de/installation.md#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)
+  mit drei Screenshots, [docs/de/anleitungen.md](docs/de/anleitungen.md#2-von-hblink3-freedmr-oder-adn-umziehen),
+  [docs/de/adminbereich.md](docs/de/adminbereich.md#-import), Schritt-für-Schritt-Anleitung, `scripts/README.md`, `readme.md`.
+
 ## [1.31.0] – 2026-12-06
 
 ### 📐 Live-Ansicht schlanker – 1080p ohne Scrollen

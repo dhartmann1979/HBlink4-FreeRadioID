@@ -33,7 +33,10 @@ git clone https://github.com/dhartmann1979/HBlink4-FreeRadioID /opt/HBlink4
 sudo /opt/HBlink4/scripts/setup.sh
 ```
 
-Das Setup fragt Servername, Ports, Superadmin und FreeRadioID-Anmeldung ab und richtet die Dienste ein. Danach ist das Dashboard unter `http://<server>:8080` erreichbar.
+Das Setup fragt Servername, Ports, Superadmin und FreeRadioID-Anmeldung ab und richtet die Dienste ein.
+Läuft auf dem Server schon HBlink3, FreeDMR oder ein ADN-Server, findet das Setup ihn, zeigt eine Vorschau und übernimmt
+seine Konfiguration; die alten Dienste kommen aus dem Autostart, gelöscht wird nichts. Wenn alles läuft, räumt
+`sudo /opt/HBlink4/scripts/setup.sh --cleanup` die Altlasten weg ([Details](../../de/installation.md#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)). Danach ist das Dashboard unter `http://<server>:8080` erreichbar.
 
 ## 2. Anmelden
 

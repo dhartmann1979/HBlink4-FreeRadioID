@@ -21,6 +21,17 @@ See **[Initial setup](../docs/de/installation.md#vorhandenes-backup-beim-initial
 The archive should be outside the checkout. `SKIP_SERVICES=1` is incompatible
 with restore; `SKIP_APT=1` requires Python/venv/git and any needed certbot already installed.
 
+## setup_migrate.py – taking over HBlink3 / FreeDMR / ADN
+
+Step 4 of `setup.sh` calls `setup_migrate.py scan` to find old HBlink3, FreeDMR and ADN installations
+(config, `rules.py`, systemd units, Docker containers), shows a German preview (`show`) and, after the
+summary, `finish` writes the remaining settings into the settings database, keeps a copy of the old
+files under `dashboard/data/migration/` and, with `--autostart-off`, stops and disables the old units
+(nothing is deleted). Bridges/peers with fixed IDs become patterns with FreeRadioID off, so they do not
+end up as FreeRadioID guests. Later, `sudo ./scripts/setup.sh --cleanup` removes the old installation
+after confirmation (`ENTFERNEN`) and a tar.gz of its configuration; `--migration-status` shows what is left.
+See **[Installation](../docs/de/installation.md#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)**.
+
 ## install_autobackup.sh
 
 `sudo ./scripts/install_autobackup.sh` prepares age/rclone, refreshes the isolated

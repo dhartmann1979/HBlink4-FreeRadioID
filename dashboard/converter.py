@@ -51,6 +51,14 @@ _SKIP_SECTIONS = {
 }
 
 
+# A bridge or server that logs in with nothing but the server passphrase is a FreeRadioID GUEST and may only
+# send to the guest talkgroups – everything else it sends is dropped ("Inbound routing denied").
+GUEST_TRAP = ("Without this pattern the station would log in as a FreeRadioID GUEST (server password only) "
+              "and HBlink4 would drop everything it sends outside the guest talkgroups.")
+
+MAX_PATTERN_IDS = 500
+
+
 class ConvertError(Exception):
     """Input that cannot be read; the message is user-facing."""
 
@@ -296,10 +304,28 @@ def _convert_systems(glob: Dict[str, Any], systems: Dict[str, Dict[str, Any]], o
             out.item("🚫 Blacklist", f"Blocked radio IDs ([{name}])", "dmr.blacklist.patterns",
                      [_deny_pattern(f"Imported: {name} SUB_ACL", sub_rng, "Blocked in the old server (SUB_ACL)")],
                      f"[{name}] → SUB_ACL: {m.get('SUB_ACL')}", merge="name")
+        known = _master_pattern(name, m, str(m.get("PASSPHRASE") or ""), by_sys, fdmr, primary=True)
+        if known:
+            out.item("🧩 Patterns", f"Known stations of [{name}] keep full access", "dmr.repeater_configurations.patterns",
+                     [known], f"[{name}] → REG_ACL: {m.get('REG_ACL')}", merge="name", show=None,
+                     warnings=["These IDs were the only ones allowed on the old master. The pattern switches the "
+                               "FreeRadioID login off for them, so they keep full access with the old password "
+                               "instead of becoming guests."])
         for n, s in masters:
-            if n != name:
+            if n == name:
+                continue
+            pat = _master_pattern(n, s, str(s.get("PASSPHRASE") or ""), by_sys, fdmr, primary=False)
+            if pat:
+                out.item("🧩 Patterns", f"Bridge/peer [{n}] with its own password", "dmr.repeater_configurations.patterns",
+                         [pat], f"[{n}] → MODE: MASTER, PORT: {s.get('PORT')}, REG_ACL: {s.get('REG_ACL')}",
+                         merge="name", show=None, selected=_bool(s.get("ENABLED"), True),
+                         warnings=[f"HBlink4 has one DMR port for all stations: [{n}] must now connect to port "
+                                   f"{port or 62031} instead of {s.get('PORT')}.",
+                                   GUEST_TRAP])
+            else:
                 out.skip(n, f"Additional MASTER (port {s.get('PORT')}): HBlink4 has one DMR port for all stations. "
-                            "Own passwords/talkgroups per station are possible with patterns.")
+                            "Without REG_ACL with fixed IDs the station cannot be told apart – create a pattern "
+                            "with its ID, its password and FreeRadioID off, otherwise it logs in as a guest.")
     elif masters:
         out.notes.append("All MASTER sections are disabled; DMR port and password were not taken over.")
 
@@ -393,6 +419,38 @@ def _convert_systems(glob: Dict[str, Any], systems: Dict[str, Dict[str, Any]], o
                  f"{mode} → {link['address']}:{link['port']} as {link['callsign'] or rid}"
                  f"{'' if enabled else ' · switched off'}",
                  merge="name", selected=enabled, warnings=warn, show=None)
+
+
+def _master_pattern(name: str, m: Dict[str, Any], passphrase: str, by_sys: Dict[str, Dict[int, set]],
+                    fdmr: bool, primary: bool) -> Optional[Dict[str, Any]]:
+    """A MASTER section that only admits fixed IDs (REG_ACL: PERMIT:...) -> repeater pattern.
+
+    The pattern carries the section's own password and switches the FreeRadioID login off, so the
+    station keeps the rights it had on the old server and does not become a guest."""
+    act, rng = parse_acl(m.get("REG_ACL"))
+    if act != "PERMIT" or not rng or sum(hi - lo + 1 for lo, hi in rng) > MAX_PATTERN_IDS:
+        return None
+    if not passphrase or passphrase.startswith("<"):
+        return None
+    match: Dict[str, Any] = {}
+    ids = [lo for lo, hi in rng if lo == hi]
+    ranges = [[lo, hi] for lo, hi in rng if lo != hi]
+    if ids:
+        match["ids"] = ids
+    if ranges:
+        match["id_ranges"] = ranges
+    cfg: Dict[str, Any] = {"passphrase": passphrase[:80], "freeradioid": False}
+    for ts in (1, 2):
+        static = _tg_csv(m.get(f"TS{ts}_STATIC")) if fdmr else []
+        rules = sorted(by_sys.get(name, {}).get(ts, set()))
+        a2, r2 = parse_acl(m.get(f"TGID_TS{ts}_ACL"))
+        acl = _expand(r2) if a2 == "PERMIT" and r2 else None
+        cfg[f"slot{ts}_talkgroups"] = static or rules or acl   # None = all talkgroups
+    if not any(cfg[f"slot{ts}_talkgroups"] for ts in (1, 2)):
+        cfg["trust"] = True   # no list known: the far end picks its talkgroups, like on the old server
+    return {"name": f"Migrated: {name}", "description": ("Known stations of the old master" if primary else
+                                                       "Bridge/peer of the old server"),
+            "match": match, "config": cfg}
 
 
 def _norm_yaml_systems(data: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Dict[str, Any]], Dict[str, Any]]:

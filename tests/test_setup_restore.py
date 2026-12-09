@@ -225,7 +225,7 @@ class TestSetupShell(unittest.TestCase):
         self.assertIn("RESTORE_ROUTE", result.stdout)
         self.assertIn("backup with spaces.tar.gz", result.stdout)
         self.assertNotIn("DMR-Server\n", result.stdout)
-        self.assertNotIn("Schritt 2/10", result.stdout)
+        self.assertNotIn("Schritt 2/11", result.stdout)
 
     def test_restore_requires_services_and_an_existing_archive(self):
         result = self.script("j\n", skip_services="1")
@@ -239,7 +239,7 @@ class TestSetupShell(unittest.TestCase):
     def test_default_choice_keeps_normal_setup_path(self):
         result = self.script("\ntest\n")
         self.assertNotIn("RESTORE_ROUTE", result.stdout)
-        self.assertIn("Schritt 2/10", result.stdout)
+        self.assertIn("Schritt 2/11", result.stdout)
 
 
 if __name__ == "__main__":
