@@ -22,6 +22,7 @@ HBlink4-FreeRadioID is a DMR server with FreeRadioID login, dashboard, OpenBridg
 8. [Add users](#8-add-users)
 9. [Update](#9-update)
 10. [Encrypt connections](#10-encrypt-connections)
+11. [Move from HBlink3, FreeDMR or ADN](#11-move-from-hblink3-freedmr-or-adn)
 
 ## 1. Install
 
@@ -87,6 +88,22 @@ Under **🖥️ System → ⬆️ Update** ① you see the installed version and
 <p align="center"><img src="../img/en/crypto.webp" alt="Encrypt connections" width="100%"></p>
 
 Under **🌐 Network, ports & domains → 🔐 Encryption** ① you see at a glance which connections are encrypted. The switch **Encrypted N8 connections only** ② is on by default: connections to the N8 portal and the other N8 systems run only over HTTPS with a checked certificate, `http://` is refused. The list ③ shows every connection with its direction and a traffic light; the portal feed is additionally end-to-end encrypted with the sync key. HomeBrew, OpenBridge and APRS-IS stay unchanged so repeaters and other networks stay connected.
+
+## 11. Move from HBlink3, FreeDMR or ADN
+
+Is an old DMR server still running on the machine? Clone HBlink4 next to it and start the setup as in [step 1](#1-install).
+
+<p align="center"><img src="../../images/setup-migration-1.png" alt="Setup finds the old installation" width="100%"></p>
+
+1. **Step 4** of the setup lists what it found: folder, configuration, `rules.py` and the services (running / autostart).
+2. Answer **J** (yes) to see the **preview**: ✓ is taken over, ○ is only a hint. Passwords are shown as `••••••••`.
+3. Confirm with **J**. Port, password and talkgroups become the defaults of the next questions.
+4. **Stop the old services and take them out of the autostart?** – **J**. The old installation rests; nothing is deleted.
+5. With the FreeRadioID login, anyone who only uses the old server password is a **guest**. Bridges and other servers with a fixed ID therefore get a **pattern** with their own password and **FreeRadioID off**.
+
+<p align="center"><img src="../../images/admin-migration-muster.png" alt="Migrated pattern in the admin area" width="100%"></p>
+
+6. Once everything runs fine, clean up: `sudo /opt/HBlink4/scripts/setup.sh --cleanup`. It shows what goes, saves the old configuration as `.tar.gz` and deletes only after you type **ENTFERNEN**. `--migration-status` shows what is left.
 
 ---
 

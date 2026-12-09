@@ -124,6 +124,10 @@ werden nie ausgeführt, auch `rules.py` nicht.
    Muster, Sperrliste, Hang-Time, Pings – direkt in die Einstellungs-Datenbank. HBlink4 prüft sie dabei wie beim Speichern
    im Adminbereich. Eine **Kopie** der alten `hblink.cfg`, `rules.py` und Unit-Dateien liegt danach unter
    `dashboard/data/migration/<Datum>-<programm>/` (nur für root bzw. den Dienst-Benutzer lesbar).
+6. Im Adminbereich findest du alles wieder: Muster unter **📡 Betrieb → 🛰️ DMR-Server → 🧩 Muster, Sperrliste & Links (JSON)**,
+   Trunks unter **↔️ OpenBridge**. Port, Links und Trunks wirken, sobald HBlink4 (neu) startet – das erledigt Schritt 11.
+
+<p align="center"><img src="../images/admin-migration-muster.png" alt="Adminbereich – übernommenes Muster „Migrated: BRIDGE-DL“ mit FreeRadioID aus" width="80%"></p>
 
 > ⚠️ **FreeRadioID-Gäste.** Mit FreeRadioID-Login ist das alte Server-Passwort der **Gastzugang**: Wer sich nur damit anmeldet,
 > darf nur auf die Gast-Talkgroups senden. Das betrifft besonders **Bridges und andere Server**, die bisher als Peer am Master

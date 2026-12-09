@@ -4,6 +4,23 @@ Alle Versionen von **HBlink4-FreeRadioID** (DMR Die N8schicht), die neueste oben
 Die Nummern folgen [Semantic Versioning](https://semver.org/lang/de/): `MAJOR.MINOR.PATCH`.
 Wie Versionen entstehen, steht in [docs/de/versionen.md](docs/de/versionen.md).
 
+## [1.32.1] – 2026-12-09
+
+### 📘 Umzug von HBlink3/FreeDMR/ADN: Anleitung und Handbuch mit Screenshots vervollständigt
+
+**Was neu ist**
+- **Schritt-für-Schritt-Anleitung**: neues Kapitel **12. Von HBlink3, FreeDMR oder ADN umziehen** (Deutsch) bzw. **11. Move from
+  HBlink3, FreeDMR or ADN** (Englisch) – vom Fund der alten Installation über Vorschau, Autostart und Gast-Hinweis bis zum
+  Aufräumen mit `setup.sh --cleanup`, mit vier Screenshots.
+- **Handbuch**: [Installation](docs/de/installation.md#vorhandene-hblink3--freedmr--oder-adn-installation-übernehmen-seit-1320)
+  zeigt jetzt auch, wo die übernommenen Muster und Trunks im Adminbereich landen (neuer Screenshot *Muster „Migrated: BRIDGE-DL“
+  mit FreeRadioID aus*); [Adminbereich → 📥 Import](docs/de/adminbereich.md#-import) zeigt die Bridge als Pattern mit eigenem Passwort.
+- Am Programm ändert sich nichts.
+
+**Technik**
+- Neue Bilder `docs/images/admin-migration-muster.png` und `docs/images/admin-import-patterns.png` (Playwright, echtes Dashboard
+  mit der übernommenen Beispiel-Konfiguration).
+
 ## [1.32.0] – 2026-12-09
 
 ### 🚚 Umzug von HBlink3, FreeDMR und ADN direkt im Initial-Installer
